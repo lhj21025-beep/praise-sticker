@@ -395,10 +395,14 @@ final class Store {
     return (int)n;
   }
   List<JSONObject> routinePending = new ArrayList<>();
+  static boolean routineAllowed(LocalDate day,int slot) {
+    int weekday=day.getDayOfWeek().getValue();
+    return !((slot==1 || slot==4 || slot==6) && weekday>=6);
+  }
   static List<JSONObject> dueRoutines(String start, ZonedDateTime now, Set<String> done) {
     List<JSONObject> out=new ArrayList<>();
     for(LocalDate day=LocalDate.parse(start); !day.isAfter(now.toLocalDate()); day=day.plusDays(1))
-      for(int slot=0;slot<ROUTINE_NAMES.length;slot++) if((slot!=6 || !day.isBefore(LocalDate.parse("2026-11-24"))) && (day.isBefore(now.toLocalDate()) || now.getHour()>=ROUTINE_HOURS[slot]) && !done.contains(routineKey(day.toString(),slot)))
+      for(int slot=0;slot<ROUTINE_NAMES.length;slot++) if(routineAllowed(day,slot) && (slot!=6 || !day.isBefore(LocalDate.parse("2026-11-24"))) && (day.isBefore(now.toLocalDate()) || now.getHour()>=ROUTINE_HOURS[slot]) && !done.contains(routineKey(day.toString(),slot)))
         out.add(obj("day",day.toString(),"slot",slot));
     return out;
   }
@@ -415,6 +419,7 @@ final class Store {
     if(slot<0 || slot>=ROUTINE_NAMES.length)throw new Exception("잘못된 항목입니다.");
     ZonedDateTime now=ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
     LocalDate d=LocalDate.parse(date);
+    if(!routineAllowed(d,slot))throw new Exception("이 항목은 평일에만 확인할 수 있습니다.");
     JSONObject state=db.get("meta/state",null);
     if((slot==6 && date.compareTo("2026-11-24")<0) || date.compareTo(state.optString("routineStartDate",day(now())))<0 || d.atTime(ROUTINE_HOURS[slot],0).isAfter(now.toLocalDateTime()))throw new Exception("아직 확인 시간이 아닙니다.");
     String key=routineKey(date,slot);
