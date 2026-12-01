@@ -53,3 +53,5 @@ Parent game notices live on the used item (`usedByRole`, `parentUseNoticeStatus`
 1.5.4: Routine counts resolve canonical reason names across whitespace/parentheses variants and the explicit 수학연산10문제맞춤 / 수학10문제맞춤 alias on both clients. Math default is 3 when no configured reason exists; configured counts take precedence. Invalid or conflicting counts fail visibly instead of silently granting one. Approval uses the matched reason name for mission bonuses. Historical awards are not modified.
 
 1.5.5: Random-box game coupons exchange atomically into a deterministic game-time reward; totals only count unused reward-box game time. Parent and child supported.
+
+1.5.6: School preparation, homework and math routines are weekdays only (Monday–Friday in KST), including pending backlog; other routines remain daily. Public holidays on weekdays remain eligible. Existing decisions are retained.

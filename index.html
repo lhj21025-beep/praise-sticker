@@ -1997,10 +1997,14 @@
       return n;
     }
     function routineKey(day,slot){return `routine-${day}-${slot}`;}
+    function routineAllowed(day,slot) {
+      const weekday=new Date(day+'T00:00:00Z').getUTCDay();
+      return !([1,4,6].includes(slot) && (weekday===0 || weekday===6));
+    }
     function dueRoutines(start, now, done) {
       const korean = new Date(now.getTime()+9*3600000), today=korean.toISOString().slice(0,10), hour=korean.getUTCHours(), out=[];
       for(let day=start;day<=today;day=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10))
-        for(let slot=0;slot<ROUTINE_NAMES.length;slot++)if((slot!==6||day>='2026-11-24')&&(day<today||hour>=ROUTINE_HOURS[slot])&&!done.has(routineKey(day,slot)))out.push({day,slot});
+        for(let slot=0;slot<ROUTINE_NAMES.length;slot++)if(routineAllowed(day,slot)&&(slot!==6||day>='2026-11-24')&&(day<today||hour>=ROUTINE_HOURS[slot])&&!done.has(routineKey(day,slot)))out.push({day,slot});
       return out;
     }
     async function pendingRoutines(){
@@ -2057,7 +2061,7 @@
     async function decideRoutine(day,slot,approve){
       if(currentRole!=='parent')throw new Error('부모 화면에서만 사용할 수 있습니다.');
       validStickerDate(day);
-      if(!Number.isInteger(slot)||slot<0||slot>=ROUTINE_NAMES.length||(slot===6&&day<'2026-11-24')||Date.now()<Date.parse(day+'T'+String(ROUTINE_HOURS[slot]).padStart(2,'0')+':00:00+09:00'))throw new Error('아직 확인 시간이 아닙니다.');
+      if(!Number.isInteger(slot)||slot<0||slot>=ROUTINE_NAMES.length||!routineAllowed(day,slot)||(slot===6&&day<'2026-11-24')||Date.now()<Date.parse(day+'T'+String(ROUTINE_HOURS[slot]).padStart(2,'0')+':00:00+09:00'))throw new Error('아직 확인 시간이 아닙니다.');
       await ensureAuth();
       const key=routineKey(day,slot), ref=db.collection('meta').doc(key), stateRef=db.collection('meta').doc('state');
       let grantedRound=null;

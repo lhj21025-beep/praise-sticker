@@ -62,5 +62,9 @@ function reset(){docs=new Map();serial=0;fail=false;completed=[];docs.set('meta/
  reset();docs.get('meta/state').praiseReasons=[{name:'수학10문제 맞춤',count:3}];
  await ctx.decideRoutine('2026-11-24',6,true);assert.equal(docs.get('logs/routine-2026-11-24-6').score,3);assert.equal(docs.get('logs/routine-2026-11-24-6').reason,'수학10문제 맞춤');
  await ctx.decideRoutine('2026-11-24',6,true);assert.equal(docs.get('meta/state').lifetimeScore,3);
+ for(const d of ['2026-11-28','2026-11-29']) {const due=ctx.dueRoutines(d,new Date(d+'T23:00:00+09:00'),new Set()).filter(x=>x.day===d).map(x=>x.slot);assert.deepEqual(Array.from(due),[0,2,3,5]);}
+ const monday=ctx.dueRoutines('2026-11-30',new Date('2026-11-30T23:00:00+09:00'),new Set());assert.equal(monday.length,7);
+ assert.equal(ctx.dueRoutines('2026-11-28',new Date('2026-11-30T23:00:00+09:00'),new Set()).length,15);
+ await assert.rejects(()=>ctx.decideRoutine('2026-11-28',1,true));
  console.log('PASS: routine time boundaries, backlog, atomic failure, reward effects, duplicate/skip protection and parent gate; no production writes');
 })().catch(e=>{console.error(e);process.exitCode=1;});

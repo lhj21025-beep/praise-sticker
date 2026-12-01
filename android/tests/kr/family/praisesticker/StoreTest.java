@@ -440,6 +440,12 @@ public class StoreTest {
     s.parent=true;db.seed("items/coupon2",Store.item(25,"게임 30분 추가","랜덤박스"));s.parentUseGame("coupon2",30,"교환");
     check(Store.parentGameMinutes(db.docs.get("items/game-coupon-coupon2"))==30,"parent converts coupon");
     s.parentUseGame("game-coupon-coupon2",10,"게임");check(Store.parentGameMinutes(db.docs.get("items/parent-remainder-game-coupon-coupon2"))==20,"actual game use reduces balance");
+    for(String date:new String[]{"2026-11-28","2026-11-29"}) {
+      List<JSONObject> due=Store.dueRoutines(date,java.time.ZonedDateTime.parse(date+"T23:00:00+09:00"),new HashSet<>());
+      check(due.size()==4 && due.stream().noneMatch(x->x.optInt("slot")==1||x.optInt("slot")==4||x.optInt("slot")==6),"weekend excludes school homework math");
+    }
+    check(Store.dueRoutines("2026-11-30",java.time.ZonedDateTime.parse("2026-11-30T23:00:00+09:00"),new HashSet<>()).size()==7,"weekday retains all routines");
+    check(Store.dueRoutines("2026-11-28",java.time.ZonedDateTime.parse("2026-11-30T23:00:00+09:00"),new HashSet<>()).size()==15,"weekend backlog excludes weekday-only routines");
     System.out.println("PASS: " + checks + " checks; no production writes");
   }
 }
