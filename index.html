@@ -3414,32 +3414,12 @@
       }).join('');
     }
 
-    // 🎰 가장 최근에 등록해둔 럭키박스 내용을 찾습니다: 지금 회차에 이미 등록된 게 있으면 그중 마지막 것,
-    // 없으면 과거 회차 중 가장 최근에 럭키박스를 등록했던 회차의 마지막 항목을 씁니다.
-    function getMostRecentLuckyText() {
-      const curBoxes = getLuckyBoxes();
-      if (curBoxes.length > 0) return curBoxes[curBoxes.length - 1].text;
-      const pastBoards = (app.boards || [])
-        .filter(b => b.round < app.currentBoard.round && Array.isArray(b.luckyBoxes) && b.luckyBoxes.length > 0)
-        .sort((a, b) => b.round - a.round);
-      if (pastBoards.length > 0) {
-        const boxes = pastBoards[0].luckyBoxes;
-        return boxes[boxes.length - 1].text;
-      }
-      return '';
-    }
+    const DEFAULT_LUCKY_TEXT = ['게임30분추가:3','게임10분추가:5','용돈 3000원 추가:3','용돈 1000원 추가:5','축구/야구/탁구 하기','칭찬스티커 3개 찍어주기','룰렛 다시돌리기'].join('\n');
 
     function resetLuckyBoxForm() {
       editingLuckyBoxStep = null;
       document.getElementById('luckyBoxFormTitle').innerText = '새 럭키박스 추가';
-      const recentText = getMostRecentLuckyText();
-      if (recentText) {
-        const prizes = normalizeLuckyText(recentText);
-        const lines = prizes.map(p => (p.ratio !== null && p.ratio !== undefined) ? `${p.name}:${p.ratio}` : p.name);
-        document.getElementById('luckyBoxTextarea').value = lines.join('\n');
-      } else {
-        document.getElementById('luckyBoxTextarea').value = '';
-      }
+      document.getElementById('luckyBoxTextarea').value = DEFAULT_LUCKY_TEXT;
       document.getElementById('btnSaveLucky').innerText = '추가하기';
       document.getElementById('btnCancelLuckyEdit').classList.add('hidden');
       populateLuckyStepSelect();
