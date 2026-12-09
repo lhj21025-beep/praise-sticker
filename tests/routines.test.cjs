@@ -66,5 +66,8 @@ function reset(){docs=new Map();serial=0;fail=false;completed=[];docs.set('meta/
  const monday=ctx.dueRoutines('2026-11-30',new Date('2026-11-30T23:00:00+09:00'),new Set());assert.equal(monday.length,7);
  assert.equal(ctx.dueRoutines('2026-11-28',new Date('2026-11-30T23:00:00+09:00'),new Set()).length,15);
  await assert.rejects(()=>ctx.decideRoutine('2026-11-28',1,true));
+ for(const d of ['2026-12-12','2026-12-13']) {let before=ctx.dueRoutines(d,new Date(d+'T17:59:00+09:00'),new Set());assert(!before.some(x=>x.slot===7));let after=ctx.dueRoutines(d,new Date(d+'T23:00:00+09:00'),new Set());assert.deepEqual(Array.from(after.map(x=>x.slot)),[0,2,3,4,5,7]);}
+ assert(ctx.dueRoutines('2026-12-09',new Date('2026-12-09T18:00:00+09:00'),new Set()).some(x=>x.slot===7));
+ assert.equal(ctx.routineCount({praiseReasons:[{name:'가족스케줄러 문제 풀기',count:2}]},7),2);
  console.log('PASS: routine time boundaries, backlog, atomic failure, reward effects, duplicate/skip protection and parent gate; no production writes');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1981,8 +1981,8 @@
 
     function logout() { vibrate(); localStorage.removeItem('stickerRole'); localStorage.removeItem('stickerPw'); location.reload(); }
 
-    const ROUTINE_NAMES = ['기상시간 준수','등교준비시간 준수','상차리기 및 치우기','상차리기 및 치우기','약속시간준수(숙제)','취침시간 준수','수학연산 10문제 맞춤'];
-    const ROUTINE_HOURS = [7,8,8,20,20,22,22];
+    const ROUTINE_NAMES = ['기상시간 준수','등교준비시간 준수','상차리기 및 치우기','상차리기 및 치우기','약속시간준수(숙제)','취침시간 준수','수학연산 10문제 맞춤','가족스케줄러 문제 풀기'];
+    const ROUTINE_HOURS = [7,8,8,20,20,22,22,18];
     function routineReasonKey(name) {
       return String(name||'').normalize('NFKC').replace(/[\s()（）·ㆍ_-]+/g,'').replace(/^수학연산10문제맞춤$/, '수학10문제맞춤');
     }
@@ -1999,7 +1999,7 @@
     function routineKey(day,slot){return `routine-${day}-${slot}`;}
     function routineAllowed(day,slot) {
       const weekday=new Date(day+'T00:00:00Z').getUTCDay();
-      return !([1,4,6].includes(slot) && (weekday===0 || weekday===6));
+      return !(([1,6].includes(slot) || (slot===4 && day<'2026-12-09')) && (weekday===0 || weekday===6)) && (slot!==7 || day>='2026-12-09');
     }
     function dueRoutines(start, now, done) {
       const korean = new Date(now.getTime()+9*3600000), today=korean.toISOString().slice(0,10), hour=korean.getUTCHours(), out=[];
