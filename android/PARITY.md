@@ -57,3 +57,5 @@ Parent game notices live on the used item (`usedByRole`, `parentUseNoticeStatus`
 1.5.6: School preparation, homework and math routines are weekdays only (Monday–Friday in KST), including pending backlog; other routines remain daily. Public holidays on weekdays remain eligible. Existing decisions are retained.
 
 1.5.7: Homework is daily from 2026-12-09, including weekends; school preparation and math remain weekdays. Added daily family scheduler problem approval at 18:00 starting 2026-12-09, with configured reason count or 1 by default. Earlier excluded weekend homework is not retroactively prompted.
+
+1.5.8: Both clients prefill the same seven requested prizes and specified ratios when adding a new lucky box. Editing existing boxes retains their saved contents. Unspecified ratios share the remaining probability. Existing boxes and ticket snapshots are not changed.

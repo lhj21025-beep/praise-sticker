@@ -1504,6 +1504,8 @@ public class MainActivity extends Activity {
     dialog("🎁 럭키박스", c);
   }
 
+  static final String DEFAULT_LUCKY_TEXT = "게임30분추가:3\n게임10분추가:5\n용돈 3000원 추가:3\n용돈 1000원 추가:5\n축구/야구/탁구 하기\n칭찬스티커 3개 찍어주기\n룰렛 다시돌리기";
+
   void luckyEditor(int step) {
     LinearLayout c = col();
     JSONArray boxes = Store.array(s.board, "luckyBoxes");
@@ -1523,6 +1525,7 @@ public class MainActivity extends Activity {
       }
     } catch (Exception ignored) {
     }
+    if (step == 0) lines.append(DEFAULT_LUCKY_TEXT);
     add(c, text("한 줄에 보상 하나. 확률은 ‘이름:숫자’로 입력하세요. 빈 확률은 남은 확률을 나눠 가집니다.", 13, MUTED, false));
     EditText rewards = input(c, "게임 10분:10\n룰렛 다시돌리기", lines.toString(), false);
     rewards.setMinLines(5);
@@ -1669,7 +1672,7 @@ public class MainActivity extends Activity {
     add(
         c,
         text(
-            "칭찬 스티커 1.5.7\n"
+            "칭찬 스티커 1.5.8\n"
                 + "네이티브 Android 앱 · WebView 미사용\n\n"
                 + "앱을 열 때, 작업 후, 화면을 보고 있는 동안 60초 간격으로 동기화합니다. 웹에서는 새로고침하면 최신 내용이 표시됩니다.\n\n"
                 + "화면과 테마는 네이티브로 다시 그렸으며 저장·공유 창은 Android 기본 화면입니다.",
