@@ -446,6 +446,13 @@ public class StoreTest {
     }
     check(Store.dueRoutines("2026-11-30",java.time.ZonedDateTime.parse("2026-11-30T23:00:00+09:00"),new HashSet<>()).size()==7,"weekday retains all routines");
     check(Store.dueRoutines("2026-11-28",java.time.ZonedDateTime.parse("2026-11-30T23:00:00+09:00"),new HashSet<>()).size()==15,"weekend backlog excludes weekday-only routines");
+    for(String date:new String[]{"2026-12-12","2026-12-13"}) {
+      List<JSONObject> due=Store.dueRoutines(date,java.time.ZonedDateTime.parse(date+"T23:00:00+09:00"),new HashSet<>());
+      check(due.size()==6 && due.stream().anyMatch(x->x.optInt("slot")==4) && due.stream().anyMatch(x->x.optInt("slot")==7) && due.stream().noneMatch(x->x.optInt("slot")==1||x.optInt("slot")==6),"weekend homework and scheduler only");
+    }
+    check(Store.dueRoutines("2026-12-09",java.time.ZonedDateTime.parse("2026-12-09T17:59:00+09:00"),new HashSet<>()).stream().noneMatch(x->x.optInt("slot")==7),"scheduler not before 18");
+    check(Store.dueRoutines("2026-12-09",java.time.ZonedDateTime.parse("2026-12-09T18:00:00+09:00"),new HashSet<>()).stream().anyMatch(x->x.optInt("slot")==7),"scheduler due at 18");
+    check(Store.routineCount(obj("praiseReasons",arr(obj("name","가족스케줄러 문제 풀기","count",2))),7)==2,"scheduler configured count");
     System.out.println("PASS: " + checks + " checks; no production writes");
   }
 }
